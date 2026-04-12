@@ -1,0 +1,67 @@
+# Log Anomaly Detection Decision System — default configuration
+# All stochastic behavior is controlled by `seed`.
+
+seed: 42
+
+paths:
+  data_folder: data
+  outputs_dir: outputs
+
+data:
+  # Fraction of timeline (by sorted time) used for training feature/model fitting.
+  train_time_fraction: 0.75
+  # Optional cap on rows loaded per file (null = load all). Useful for quick dev runs.
+  max_rows_per_file: null
+  # Optional cap after load: uniform random sample (seeded) then sort by time.
+  max_total_rows: null
+
+injection:
+  enabled: true
+  # Target injected anomalies as a fraction of evaluation-period rows (before injection).
+  anomaly_rate_vs_eval: 0.003
+  # Minimum injected rows per enabled type (ensures each mechanism appears if eval is tiny).
+  min_per_type: 50
+  types:
+    volume_spike: true
+    rare_status: true
+    abnormal_url: true
+    timing_burst: true
+
+features:
+  rolling_windows:
+    - "5min"
+    - "1h"
+  # Rare endpoint if train-time count <= this threshold
+  rare_endpoint_max_count: 3
+
+models:
+  isolation_forest:
+    enabled: true
+    n_estimators: 200
+    max_samples: "auto"
+    contamination: 0.02
+  lof:
+    enabled: true
+    n_neighbors: 35
+    novelty: true
+    # LOF is expensive; subsample training rows for fit (stratified by host when possible).
+    max_train_samples: 60000
+  ocsvm:
+    enabled: true
+    kernel: "rbf"
+    nu: 0.05
+    gamma: "scale"
+    max_train_samples: 40000
+
+evaluation:
+  primary_model: isolation_forest
+  # Percentile grid for threshold sensitivity (anomaly_score = higher is more anomalous)
+  threshold_percentiles: [90, 92, 94, 95, 96, 97, 98, 99, 99.5]
+
+decision_engine:
+  # Decisions use primary model anomaly_score and thresholds derived from train distribution.
+  # alert: score >= train_percentile_alert
+  # investigate: score >= train_percentile_investigate and < alert
+  # ignore: below investigate
+  train_percentile_investigate: 94
+  train_percentile_alert: 98

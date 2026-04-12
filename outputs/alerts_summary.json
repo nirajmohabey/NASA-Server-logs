@@ -1,0 +1,536 @@
+{
+  "thresholds": {
+    "train_percentile_investigate": 93.0,
+    "train_percentile_alert": 97.0,
+    "score_at_investigate": -0.009498768311142726,
+    "score_at_alert": 0.01602062471967737,
+    "primary_model": "isolation_forest"
+  },
+  "decision_counts": {
+    "alert": 158,
+    "ignore": 4722,
+    "investigate": 240
+  },
+  "alert_row_count": 158,
+  "investigate_row_count": 240,
+  "ignore_row_count": 4722,
+  "top_anomalies": [
+    {
+      "rank": 1,
+      "datetime": "1995-08-01 07:38:41",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.18617960590575278,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 2,
+      "datetime": "1995-07-01 06:06:19",
+      "host": "scooter.pa-x.dec.com",
+      "url": "/robots.txt",
+      "response": 404,
+      "anomaly_score_primary": 0.18601305349690767,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 3,
+      "datetime": "1995-08-01 10:09:51",
+      "host": "ppptky455.asahi-net.or.jp",
+      "url": "/exfil/arh4d1qayq1w2qaeqo2o4gn1el1v2s459eveikxp5kw19i0dto8174o0bub08y4i9ty1xlwx4rssedaxp5zfdn7bgbo9yrfmsjz9hje0qkhcryiarymjf051s0oanzx99iaj53dfux91hbwt7uskd53fznp44gl37c4rvcyyx28409yyt1csp6cxg54i5r80b",
+      "response": 404,
+      "anomaly_score_primary": 0.18184977775609346,
+      "decision": "alert",
+      "ground_truth_anomaly": 1
+    },
+    {
+      "rank": 4,
+      "datetime": "1995-08-01 07:38:37",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.18164165742084804,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 5,
+      "datetime": "1995-08-01 07:38:35",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.18164165742084804,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 6,
+      "datetime": "1995-08-01 07:38:39",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.18164165742084804,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 7,
+      "datetime": "1995-08-01 07:38:34",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.1811391445372884,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 8,
+      "datetime": "1995-07-01 04:25:27",
+      "host": "zoom112.telepath.com",
+      "url": "/history/apollo-13/apollo-13.html",
+      "response": 404,
+      "anomaly_score_primary": 0.18066448074877062,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 9,
+      "datetime": "1995-08-01 07:38:29",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17813119664091792,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 10,
+      "datetime": "1995-08-01 07:38:18",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.1777052293104492,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 11,
+      "datetime": "1995-08-01 07:20:45",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17607745143649756,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 12,
+      "datetime": "1995-08-01 07:23:45",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17544284132943322,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 13,
+      "datetime": "1995-08-01 07:37:40",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17515420498640732,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 14,
+      "datetime": "1995-08-01 07:37:57",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.174798398021338,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 15,
+      "datetime": "1995-08-01 07:38:15",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17428719596962294,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 16,
+      "datetime": "1995-08-01 07:37:42",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17408447655688242,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 17,
+      "datetime": "1995-07-01 08:39:27",
+      "host": "scooter.pa-x.dec.com",
+      "url": "/shuttle/missions/sts-63/sts-63-press-kit.tx",
+      "response": 404,
+      "anomaly_score_primary": 0.17375892674455573,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 18,
+      "datetime": "1995-08-01 07:37:51",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17266694658165327,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 19,
+      "datetime": "1995-08-01 07:23:57",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17238597862665972,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 20,
+      "datetime": "1995-08-01 07:20:36",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17213064746194096,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 21,
+      "datetime": "1995-08-01 07:52:32",
+      "host": "slip167.slip.uleth.ca",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17153172622812063,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 22,
+      "datetime": "1995-08-01 07:38:08",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17097007332395742,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 23,
+      "datetime": "1995-08-01 07:28:13",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17051228739836466,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 24,
+      "datetime": "1995-08-01 07:38:10",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17032954228603336,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 25,
+      "datetime": "1995-08-01 07:37:52",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17032954228603336,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 26,
+      "datetime": "1995-08-01 07:37:36",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.1702217597224006,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 27,
+      "datetime": "1995-08-01 07:24:45",
+      "host": "slip167.slip.uleth.ca",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17014833955578834,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 28,
+      "datetime": "1995-08-01 07:37:33",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.17011911675900804,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 29,
+      "datetime": "1995-08-01 07:21:26",
+      "host": "slip167.slip.uleth.ca",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16998651305155954,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 30,
+      "datetime": "1995-08-01 07:53:57",
+      "host": "slip167.slip.uleth.ca",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16972697077209475,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 31,
+      "datetime": "1995-08-01 07:52:55",
+      "host": "slip167.slip.uleth.ca",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16972697077209475,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 32,
+      "datetime": "1995-08-01 07:24:03",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16952265128373145,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 33,
+      "datetime": "1995-08-01 07:25:25",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16952265128373145,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 34,
+      "datetime": "1995-08-01 07:23:31",
+      "host": "slip167.slip.uleth.ca",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.1689975879192327,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 35,
+      "datetime": "1995-08-01 07:38:13",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16870479334670518,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 36,
+      "datetime": "1995-08-01 07:24:08",
+      "host": "slip167.slip.uleth.ca",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16850362694668541,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 37,
+      "datetime": "1995-08-01 07:23:35",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.1684611025977435,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 38,
+      "datetime": "1995-08-01 07:20:21",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.1682392301326885,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 39,
+      "datetime": "1995-08-01 07:21:05",
+      "host": "sam-ppp-m2.neosoft.com",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.1682392301326885,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 40,
+      "datetime": "1995-08-01 07:26:54",
+      "host": "sam-ppp-m2.neosoft.com",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.1682392301326885,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 41,
+      "datetime": "1995-08-01 07:16:42",
+      "host": "slip167.slip.uleth.ca",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.1682392301326885,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 42,
+      "datetime": "1995-08-01 07:28:02",
+      "host": "slip167.slip.uleth.ca",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16811369891498773,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 43,
+      "datetime": "1995-08-01 07:38:01",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16804070575153907,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 44,
+      "datetime": "1995-08-01 07:21:48",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16801000006833777,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 45,
+      "datetime": "1995-08-01 07:38:11",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16779077761652594,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 46,
+      "datetime": "1995-08-01 07:25:20",
+      "host": "slip167.slip.uleth.ca",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16598130733586602,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 47,
+      "datetime": "1995-08-01 07:23:21",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16548938644725963,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 48,
+      "datetime": "1995-08-01 07:38:05",
+      "host": "ts8-1.westwood.ts.ucla.edu",
+      "url": "/images/Nasa-logo.gif",
+      "response": 404,
+      "anomaly_score_primary": 0.16459450819721988,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    },
+    {
+      "rank": 49,
+      "datetime": "1995-08-01 11:58:31",
+      "host": "www-relay.pa-x.dec.com",
+      "url": "/exfil/no77u8po4ysqz1rbdfqw2i2xbmk573trl1djerkhn4u366m568miv76ufpzummckyi9cvr35twzsgpiqwhi3nhzz319uk5jk35m072axg4c9gpi3o0cq67hooutd1il4yo6ouigru3o6vc0uoqkwuqkorqluiseq23z0cmx2u4jfduxk20mi0ygjrsf8nnc5i",
+      "response": 404,
+      "anomaly_score_primary": 0.1627675673958251,
+      "decision": "alert",
+      "ground_truth_anomaly": 1
+    },
+    {
+      "rank": 50,
+      "datetime": "1995-07-01 05:37:56",
+      "host": "sudial-155.syr.edu",
+      "url": "/history/apollo/publications/sp-350/sp-350.txt~",
+      "response": 404,
+      "anomaly_score_primary": 0.1624279455467229,
+      "decision": "alert",
+      "ground_truth_anomaly": 0
+    }
+  ],
+  "alerts_by_hour": {
+    "1995-07-01 04:00:00": 3,
+    "1995-07-01 05:00:00": 8,
+    "1995-07-01 06:00:00": 5,
+    "1995-07-01 07:00:00": 1,
+    "1995-07-01 08:00:00": 3,
+    "1995-08-01 04:00:00": 8,
+    "1995-08-01 05:00:00": 5,
+    "1995-08-01 06:00:00": 5,
+    "1995-08-01 07:00:00": 46,
+    "1995-08-01 08:00:00": 7,
+    "1995-08-01 09:00:00": 7,
+    "1995-08-01 10:00:00": 12,
+    "1995-08-01 11:00:00": 23,
+    "1995-08-01 12:00:00": 25
+  },
+  "injected_anomalies_in_eval": 27
+}

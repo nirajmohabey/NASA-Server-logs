@@ -1,0 +1,53 @@
+# Fast sanity check on a small slice (reproducible).
+seed: 42
+
+paths:
+  data_folder: data
+  outputs_dir: outputs
+
+data:
+  train_time_fraction: 0.75
+  max_rows_per_file: 12000
+  max_total_rows: 20000
+
+injection:
+  enabled: true
+  anomaly_rate_vs_eval: 0.02
+  min_per_type: 30
+  types:
+    volume_spike: true
+    rare_status: true
+    abnormal_url: true
+    timing_burst: true
+
+features:
+  rolling_windows:
+    - "5min"
+    - "1h"
+  rare_endpoint_max_count: 3
+
+models:
+  isolation_forest:
+    enabled: true
+    n_estimators: 100
+    max_samples: "auto"
+    contamination: 0.05
+  lof:
+    enabled: true
+    n_neighbors: 20
+    novelty: true
+    max_train_samples: 8000
+  ocsvm:
+    enabled: true
+    kernel: "rbf"
+    nu: 0.08
+    gamma: "scale"
+    max_train_samples: 6000
+
+evaluation:
+  primary_model: isolation_forest
+  threshold_percentiles: [90, 92, 94, 95, 96, 97, 98, 99]
+
+decision_engine:
+  train_percentile_investigate: 93
+  train_percentile_alert: 97

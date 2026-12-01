@@ -1,8 +1,8 @@
-# Log Anomaly Detection Decision System
+# HTTP log anomaly detection
 
 ## 1. Executive Summary
 
-This repository implements an **offline, reproducible log anomaly detection system** for NASA-style HTTP access logs. It combines **time-aware feature engineering**, **multiple unsupervised detectors** (Isolation Forest baseline plus Local Outlier Factor and One-Class SVM), **controlled synthetic anomaly injection** for **valid supervised evaluation**, and a **configurable decision layer** that maps scores to `ignore` / `investigate` / `alert`. Outputs are structured for triage: per-request scores, an alert rollup, and a JSON evaluation report with **honest** precision/recall/F1 against injected labels only.
+Score unusual requests in NASA-style HTTP access logs. The pipeline groups alerts for review and measures precision and recall against anomalies injected into the evaluation data.
 
 ## 2. Problem
 

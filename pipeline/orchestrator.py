@@ -46,7 +46,20 @@ def engineer_all_features(timeline: pd.DataFrame, train_raw: pd.DataFrame, cfg: 
     return df
 
 
-def run_pipeline(config_path: str | Path) -> None:
+def partition_masks(timeline: pd.DataFrame, featured: pd.DataFrame):
+    metadata = ["_split", "ground_truth_anomaly"]
+    original = timeline.set_index("_row_id", verify_integrity=True)[metadata]
+    transformed = featured.set_index("_row_id", verify_integrity=True)[metadata]
+    if len(original) != len(transformed) or not transformed.equals(original.reindex(transformed.index)):
+        raise ValueError("Feature processing changed partition membership or labels")
+    train = featured["_split"].eq("train")
+    scored = featured["_split"].eq("eval")
+    if not (train ^ scored).all() or featured.loc[train, "ground_truth_anomaly"].ne(0).any():
+        raise ValueError("Invalid training or scoring partition")
+    return train, scored
+
+
+def run_pipeline(config_path: str | Path, *, evaluate: bool = False) -> None:
     cfg_path = Path(config_path)
     cfg = load_config(cfg_path)
     seed = int(cfg.get("seed", 42))
@@ -55,22 +68,16 @@ def run_pipeline(config_path: str | Path) -> None:
     paths = cfg.get("paths", {})
     data_folder = Path(paths.get("data_folder", "data"))
     outputs_dir = Path(paths.get("outputs_dir", "outputs"))
+    if evaluate:
+        outputs_dir = outputs_dir / "evaluation"
     _ensure_dirs(outputs_dir)
 
-    max_rows = cfg.get("data", {}).get("max_rows_per_file")
-    max_rows = int(max_rows) if max_rows is not None else None
+    limits = {"max_rows_per_file", "max_total_rows", "max_bytes_per_file", "max_total_bytes"}
 
     print("Loading logs...")
-    raw = load_all_logs(data_folder, max_rows_per_file=max_rows)
+    raw = load_all_logs(data_folder, **{k: v for k, v in cfg.get("data", {}).items() if k in limits and v is not None})
     df = preprocess(raw)
     df = df.sort_values("datetime").reset_index(drop=True)
-
-    max_total = cfg.get("data", {}).get("max_total_rows")
-    if max_total is not None:
-        m = int(max_total)
-        if len(df) > m:
-            df = df.sample(n=m, random_state=seed).sort_values("datetime").reset_index(drop=True)
-            print(f"Subsampled to max_total_rows={m:,} (reproducible)")
 
     n = len(df)
     if n < 10:
@@ -83,9 +90,12 @@ def run_pipeline(config_path: str | Path) -> None:
 
     print(f"Timeline split: train={len(train_raw):,} eval_base={len(eval_raw):,}")
 
-    eval_timeline, y_inject = inject_anomalies(eval_raw, cfg.get("injection", {}), rng)
-    n_inj = int(y_inject.sum())
-    print(f"Injection: synthetic rows added={n_inj:,} (eval rows after injection={len(eval_timeline):,})")
+    if evaluate:
+        eval_timeline, y_inject = inject_anomalies(eval_raw, cfg.get("injection", {}), rng)
+        if not y_inject.any():
+            raise ValueError("Evaluation requires synthetic examples. Enable injection or omit --evaluate.")
+    else:
+        eval_timeline = eval_raw.assign(ground_truth_anomaly=np.int8(0))
 
     train_raw = train_raw.copy()
     train_raw["_split"] = "train"
@@ -95,12 +105,12 @@ def run_pipeline(config_path: str | Path) -> None:
     eval_timeline["_split"] = "eval"
 
     timeline = pd.concat([train_raw, eval_timeline], ignore_index=True)
-    timeline = timeline.sort_values("datetime").reset_index(drop=True)
-    train_mask = timeline["_split"].eq("train")
-    eval_mask = ~train_mask
+    timeline = timeline.sort_values("datetime", kind="stable").reset_index(drop=True)
+    timeline["_row_id"] = np.arange(len(timeline))
 
     print("Feature engineering (rolling windows can take several minutes on full NASA logs)...")
     featured = engineer_all_features(timeline, train_raw.drop(columns=["_split", "ground_truth_anomaly"], errors="ignore"), cfg)
+    train_mask, eval_mask = partition_masks(timeline, featured)
 
     X_df, feature_cols = build_feature_matrix(featured)
     X_train = X_df.loc[train_mask].to_numpy(dtype=np.float64)
@@ -122,22 +132,16 @@ def run_pipeline(config_path: str | Path) -> None:
     s_tr = scores_train[primary]
     s_ev = scores_eval[primary]
 
-    pct_grid = list(cfg.get("evaluation", {}).get("threshold_percentiles", [95, 97, 99]))
-    sweep_rows = sweep_percentile_thresholds(y_true_eval, s_ev, s_tr, pct_grid)
-
     de = cfg.get("decision_engine", {})
     p_inv = float(de.get("train_percentile_investigate", 94))
     p_alt = float(de.get("train_percentile_alert", 98))
     t_inv = pick_threshold_from_percentile(s_tr, p_inv)
     t_alt = pick_threshold_from_percentile(s_tr, p_alt)
 
-    metrics_at_investigate = binary_metrics(y_true_eval, s_ev, t_inv)
-    metrics_at_alert = binary_metrics(y_true_eval, s_ev, t_alt)
-
     decisions = apply_decisions(s_ev, t_inv, t_alt)
     dec_counts = summarize_decisions(decisions)
 
-    eval_meta = featured.loc[eval_mask, ["datetime", "host", "url", "response", "bytes", "ground_truth_anomaly"]].reset_index(
+    eval_meta = featured.loc[eval_mask, ["_row_id", "datetime", "host", "url", "response", "bytes", "ground_truth_anomaly"]].reset_index(
         drop=True
     )
 
@@ -150,6 +154,8 @@ def run_pipeline(config_path: str | Path) -> None:
 
     scores_csv = outputs_dir / "anomaly_scores.csv"
     print(f"Writing {scores_csv} ...")
+    if not evaluate:
+        out_scores["ground_truth_anomaly"] = None
     out_scores.to_csv(scores_csv, index=False)
 
     n_injected_eval = int(y_true_eval.sum())
@@ -187,7 +193,7 @@ def run_pipeline(config_path: str | Path) -> None:
                 "response": int(out_scores.loc[j, "response"]),
                 "anomaly_score_primary": float(s_ev[j]),
                 "decision": str(out_scores.loc[j, "decision"]),
-                "ground_truth_anomaly": int(out_scores.loc[j, "ground_truth_anomaly"]),
+                "ground_truth_anomaly": int(out_scores.loc[j, "ground_truth_anomaly"]) if evaluate else None,
             }
             for i, j in enumerate(top_order)
         ],
@@ -197,6 +203,12 @@ def run_pipeline(config_path: str | Path) -> None:
     with open(outputs_dir / "alerts_summary.json", "w", encoding="utf-8") as f:
         json.dump(alerts_summary, f, indent=2)
 
+    if not evaluate:
+        return
+    pct_grid = list(cfg.get("evaluation", {}).get("threshold_percentiles", [95, 97, 99]))
+    sweep_rows = sweep_percentile_thresholds(y_true_eval, s_ev, s_tr, pct_grid)
+    metrics_at_investigate = binary_metrics(y_true_eval, s_ev, t_inv)
+    metrics_at_alert = binary_metrics(y_true_eval, s_ev, t_alt)
     eval_report = {
         "seed": seed,
         "assumptions": [

@@ -40,7 +40,7 @@ python run.py --config configs/default.yaml
 For a **fast** reproducible check on a small slice:
 
 ```bash
-python run.py --config configs/smoke.yaml
+python run.py --config configs/smoke.yaml --evaluate
 ```
 
 ## 4. Data & Anomaly Injection
@@ -54,7 +54,9 @@ python run.py --config configs/smoke.yaml
   - **Timing burst**: many requests from a host with tight timestamps.
 - **Reproducibility**: `seed` in YAML drives `numpy.random.Generator` for sampling and (where applicable) model randomness (e.g. Isolation Forest `random_state`).
 
-Optional caps: `data.max_rows_per_file`, `data.max_total_rows` (seeded subsample after load).
+Ordinary runs score real requests and leave the label field empty. Add `--evaluate` for a separate synthetic run under `outputs/evaluation/`. The hard limit is 2,000 generated rows, configurable downward with `injection.max_generated_rows`.
+
+The loader reads recent complete requests from the end of each TSV, starting with the last filename in lexical order. Use sortable rotation names and one request per line. Defaults allow 100,000 rows or 32 MiB per file and 200,000 rows or 64 MiB overall. Adjust these budgets in the `data` configuration for larger offline runs. Each scored row retains its timeline identifier through feature sorting.
 
 ## 5. Feature Engineering
 

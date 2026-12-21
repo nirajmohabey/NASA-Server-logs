@@ -10,12 +10,15 @@ paths:
 data:
   # Fraction of timeline (by sorted time) used for training feature/model fitting.
   train_time_fraction: 0.75
-  # Optional cap on rows loaded per file (null = load all). Useful for quick dev runs.
-  max_rows_per_file: null
-  # Optional cap after load: uniform random sample (seeded) then sort by time.
-  max_total_rows: null
+  # Read recent requests from each file within both row and byte budgets.
+  max_rows_per_file: 100000
+  max_total_rows: 200000
+  max_bytes_per_file: 33554432
+  max_total_bytes: 67108864
 
 injection:
+  # Only used by run.py --evaluate.
+  max_generated_rows: 2000
   enabled: true
   # Target injected anomalies as a fraction of evaluation-period rows (before injection).
   anomaly_rate_vs_eval: 0.003

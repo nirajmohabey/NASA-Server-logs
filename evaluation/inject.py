@@ -16,7 +16,8 @@ def _target_inject_count(n_eval: int, cfg: dict) -> int:
     min_per = int(cfg.get("min_per_type", 0))
     types_on = sum(1 for v in cfg.get("types", {}).values() if v)
     floor = min_per * max(types_on, 1)
-    return max(floor, int(round(rate * n_eval)))
+    limit = min(2_000, max(0, int(cfg.get("max_generated_rows", 2_000))))
+    return min(limit, max(floor, int(round(rate * n_eval))))
 
 
 def inject_anomalies(
@@ -87,13 +88,13 @@ def _inject_volume_spikes(eval_df: pd.DataFrame, n: int, rng: np.random.Generato
     if n <= 0 or eval_df.empty:
         return pd.DataFrame()
     rows: list[dict] = []
-    hosts = _sample_hosts(eval_df, min(50, max(1, len(eval_df) // 500)), rng)
+    groups = eval_df.groupby(eval_df["host"].astype(str), sort=False).indices
+    count = min(len(groups), 50, max(1, len(eval_df) // 500))
+    hosts = rng.choice(list(groups), size=count, replace=False)
     for i in range(n):
         h = str(hosts[i % len(hosts)])
-        pool = eval_df[eval_df["host"] == h]
-        if pool.empty:
-            pool = eval_df
-        template = pool.iloc[int(rng.integers(0, len(pool)))].to_dict()
+        pool = groups[h]
+        template = eval_df.iloc[rng.choice(pool)].to_dict()
         t0 = pd.Timestamp(template["datetime"])
         r = dict(template)
         r["datetime"] = t0 + pd.Timedelta(milliseconds=int(rng.integers(0, 500)))

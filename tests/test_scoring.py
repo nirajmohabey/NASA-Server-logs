@@ -1,3 +1,4 @@
+import json
 from unittest.mock import patch
 
 import numpy as np
@@ -7,7 +8,8 @@ import yaml
 
 from evaluation.inject import _target_inject_count, inject_anomalies
 from pipeline.load_data import load_all_logs
-from pipeline.orchestrator import partition_masks, run_pipeline
+from pipeline.features import feature_columns_for
+from pipeline.orchestrator import engineer_all_features, partition_masks, run_pipeline
 from pipeline.preprocess import preprocess
 
 
@@ -69,3 +71,53 @@ def test_live_scores_only_later_hosts_and_evaluation_is_isolated(tmp_path):
     result = pd.read_csv(tmp_path / "out/evaluation/anomaly_scores.csv")
     assert len(result) == 25 and result.ground_truth_anomaly.sum() == 5
     pd.testing.assert_frame_equal(live, pd.read_csv(path))
+
+
+@pytest.mark.parametrize("kind", ["volume_spike", "timing_burst", "rare_status", "abnormal_url"])
+def test_injected_rows_use_the_calendar_of_their_new_timestamp(kind):
+    # One request an hour over 60 days, 200 ms before the next hour, so shifted copies cross it.
+    frame = logs(1440).assign(time=np.arange(1440) * 3600.0 + 3599.8)
+    base = preprocess(frame)
+    config = {"enabled": True, "types": {kind: True}, "min_per_type": 60}
+    combined, labels = inject_anomalies(base, config, np.random.default_rng(3))
+    featured = engineer_all_features(combined, base, {})
+    injected = featured[featured.ground_truth_anomaly == 1]
+    assert len(injected) == labels.sum() == 60
+    for part in (injected, featured):
+        when = part["datetime"].dt
+        assert (part["hour"] == when.hour).all()
+        assert (part["dayofweek"] == when.dayofweek).all()
+        assert (part["month"] == when.month).all()
+        assert (part["minute_bucket"] == when.floor("min")).all()
+
+
+@pytest.mark.parametrize("windows", [["10min"], ["5min", "10min", "2h"]])
+def test_configured_windows_reach_the_model(tmp_path, windows):
+    logs().to_csv(tmp_path / "batch.tsv", sep="\t", index=False)
+    cfg = tmp_path / "run.yaml"
+    cfg.write_text(yaml.safe_dump({
+        "paths": {"data_folder": str(tmp_path), "outputs_dir": str(tmp_path / "out")},
+        "data": {"train_time_fraction": 0.5},
+        "features": {"rolling_windows": windows},
+        "injection": {"enabled": True, "types": {"timing_burst": True}, "min_per_type": 5},
+        "models": {"isolation_forest": {"enabled": True, "n_estimators": 5}},
+    }), encoding="utf-8")
+    run_pipeline(cfg)
+    run_pipeline(cfg, evaluate=True)
+    report = json.loads((tmp_path / "out/evaluation/evaluation_report.json").read_text())
+    columns = report["data"]["feature_columns"]
+    assert columns == feature_columns_for(windows)
+    assert [c for c in columns if "_count_" in c and c.startswith("host")] == [
+        "host_req_count_" + w.replace("min", "m") for w in windows
+    ]
+
+
+def test_ten_minute_count_covers_ten_minutes():
+    frame = preprocess(logs(4).assign(host="a", time=[0, 300, 599, 1200]))
+    out = engineer_all_features(frame, frame, {"features": {"rolling_windows": ["10min"]}})
+    assert out["host_req_count_10m"].tolist() == [1, 2, 3, 1]
+
+
+def test_duplicate_windows_are_rejected():
+    with pytest.raises(ValueError):
+        feature_columns_for(["10min", "10m"])

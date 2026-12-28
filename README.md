@@ -64,12 +64,12 @@ Features are built on a **single timeline** (train + eval, sorted by time) so ro
 
 Examples:
 
-- Temporal: `hour`, `dayofweek`, `month`.
+- Temporal: `hour`, `dayofweek`, `month`, taken from each row's final timestamp after any injection.
 - Request shape: `url_length`, `response_class`, `is_file`, `log_bytes`.
 - Errors: `is_client_error`, `is_server_error`.
 - Endpoint: `endpoint_train_count`, `endpoint_rarity_score`, `is_rare_endpoint` (threshold from config).
 - Burst proxy: `same_host_minute_seq` within host + minute bucket.
-- Rolling per host (configurable windows, e.g. `5min`, `1h`): request counts and mean client-error rate.
+- Rolling per host (configurable windows, e.g. `5min`, `1h`): request counts and mean client-error rate. Each window in `features.rolling_windows` adds one count and one rate column to the model, so `10min` adds `host_req_count_10m` and `host_client_error_rate_10m`.
 
 The model matrix columns are listed in `evaluation_report.json` under `data.feature_columns`.
 
@@ -117,6 +117,8 @@ After a run, expect:
 | `outputs/alerts_summary.json` | Thresholds, decision counts, top scored lines (truncated URL), alerts-by-hour buckets. |
 | `outputs/evaluation_report.json` | Distributions, PRF, sweep table, assumptions, feature list. |
 
+The files committed under `outputs/` come from an earlier version that wrote evaluation results there and gave injected rows the calendar fields of their template. Fetch the logs with `git lfs pull`, then rerun both commands in section 3 to replace them.
+
 **Expect imperfection.** Unsupervised scores rank “weird” points; many real lines are unusual yet benign. With injection rates and types in config, **precision is often modest** and **recall depends on whether injected patterns appear extreme in feature space. The value of this project is **correct methodology and system shape**, not inflated accuracy.
 
 ## 10. Limitations
@@ -131,3 +133,5 @@ After a run, expect:
 ---
 
 **Stochasticity** is controlled by `seed` in config. **Credibility** comes from injection-backed metrics and explicit assumptions in `evaluation_report.json`.
+
+Run the tests with `pip install pytest` and `python -m pytest -q`. They use generated logs, so they do not need Git LFS.

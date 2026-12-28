@@ -30,6 +30,16 @@ def add_endpoint_features(df: pd.DataFrame, stats: dict[str, Any], rare_max_coun
     return out
 
 
+def add_calendar_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Derive these from the final timestamps. Injected rows copy a template, then move in time."""
+    out = df.copy()
+    out["hour"] = out["datetime"].dt.hour
+    out["dayofweek"] = out["datetime"].dt.dayofweek
+    out["month"] = out["datetime"].dt.month
+    out["minute_bucket"] = out["datetime"].dt.floor("min")
+    return out
+
+
 def add_basic_features(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
     out["url_length"] = out["url"].astype(str).str.len()
@@ -51,6 +61,11 @@ def add_same_host_minute_index(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def window_suffix(window: str) -> str:
+    """Column suffix for a rolling window, such as 10m for 10min."""
+    return window.replace("min", "m").replace(" ", "")
+
+
 def add_rolling_host_features(df: pd.DataFrame, windows: list[str]) -> pd.DataFrame:
     """
     Time-based rolling request counts and error-rate proxies per host.
@@ -60,7 +75,7 @@ def add_rolling_host_features(df: pd.DataFrame, windows: list[str]) -> pd.DataFr
     base = out[["host", "datetime", "url", "is_client_error"]].copy()
 
     for w in windows:
-        safe = w.replace("min", "m").replace(" ", "")
+        safe = window_suffix(w)
         g = base.groupby("host", sort=False)
         rb = g.rolling(w, on="datetime")
         cnt = rb["url"].count().reset_index(level=0, drop=True)
@@ -71,8 +86,11 @@ def add_rolling_host_features(df: pd.DataFrame, windows: list[str]) -> pd.DataFr
     return out
 
 
-def feature_columns_from_df() -> list[str]:
+def feature_columns_for(windows: list[str]) -> list[str]:
     """Canonical ordered feature names used by models (after engineering)."""
+    suffixes = [window_suffix(w) for w in windows]
+    if len(set(suffixes)) != len(suffixes):
+        raise ValueError(f"Rolling windows must be distinct: {windows}")
     return [
         "hour",
         "dayofweek",
@@ -87,15 +105,13 @@ def feature_columns_from_df() -> list[str]:
         "same_host_minute_seq",
         "is_client_error",
         "is_server_error",
-        "host_req_count_5m",
-        "host_req_count_1h",
-        "host_client_error_rate_5m",
-        "host_client_error_rate_1h",
+        *(f"host_req_count_{s}" for s in suffixes),
+        *(f"host_client_error_rate_{s}" for s in suffixes),
     ]
 
 
-def build_feature_matrix(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
-    cols = feature_columns_from_df()
+def build_feature_matrix(df: pd.DataFrame, windows: list[str]) -> tuple[pd.DataFrame, list[str]]:
+    cols = feature_columns_for(windows)
     missing = [c for c in cols if c not in df.columns]
     if missing:
         raise ValueError(f"Missing feature columns: {missing}")

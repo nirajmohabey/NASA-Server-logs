@@ -17,6 +17,7 @@ from evaluation.thresholds import pick_threshold_from_percentile, sweep_percenti
 from models.detector import fit_detectors, score_all
 from pipeline.features import (
     add_basic_features,
+    add_calendar_features,
     add_endpoint_features,
     add_rolling_host_features,
     add_same_host_minute_index,
@@ -36,13 +37,17 @@ def _ensure_dirs(root: Path) -> None:
     root.mkdir(parents=True, exist_ok=True)
 
 
+def rolling_windows(cfg: dict[str, Any]) -> list[str]:
+    return list(cfg.get("features", {}).get("rolling_windows", ["5min", "1h"]))
+
+
 def engineer_all_features(timeline: pd.DataFrame, train_raw: pd.DataFrame, cfg: dict[str, Any]) -> pd.DataFrame:
     stats = build_train_endpoint_stats(train_raw)
     feat_cfg = cfg.get("features", {})
-    df = add_basic_features(timeline)
+    df = add_basic_features(add_calendar_features(timeline))
     df = add_endpoint_features(df, stats, int(feat_cfg.get("rare_endpoint_max_count", 3)))
     df = add_same_host_minute_index(df)
-    df = add_rolling_host_features(df, list(feat_cfg.get("rolling_windows", ["5min", "1h"])))
+    df = add_rolling_host_features(df, rolling_windows(cfg))
     return df
 
 
@@ -112,7 +117,7 @@ def run_pipeline(config_path: str | Path, *, evaluate: bool = False) -> None:
     featured = engineer_all_features(timeline, train_raw.drop(columns=["_split", "ground_truth_anomaly"], errors="ignore"), cfg)
     train_mask, eval_mask = partition_masks(timeline, featured)
 
-    X_df, feature_cols = build_feature_matrix(featured)
+    X_df, feature_cols = build_feature_matrix(featured, rolling_windows(cfg))
     X_train = X_df.loc[train_mask].to_numpy(dtype=np.float64)
     X_eval = X_df.loc[eval_mask].to_numpy(dtype=np.float64)
 

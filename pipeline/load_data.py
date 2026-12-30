@@ -18,6 +18,11 @@ def _read_tail(path: Path, rows: int, budget: int) -> tuple[pd.DataFrame, int]:
         raise ValueError("Log budgets must be positive")
     with path.open("rb") as source:
         header = source.readline(min(4096, budget))
+        if header.startswith(b"version https://git-lfs"):
+            raise ValueError(
+                f"{path} is a Git LFS pointer, not the log itself. "
+                "Install Git LFS, then run: git lfs install && git lfs pull"
+            )
         if not header.endswith(b"\n"):
             raise ValueError("Incomplete TSV header")
         used = len(header)

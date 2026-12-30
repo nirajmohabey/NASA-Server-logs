@@ -121,3 +121,9 @@ def test_ten_minute_count_covers_ten_minutes():
 def test_duplicate_windows_are_rejected():
     with pytest.raises(ValueError):
         feature_columns_for(["10min", "10m"])
+
+
+def test_lfs_pointer_is_explained(tmp_path):
+    (tmp_path / "log.tsv").write_bytes(b"version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 9\n")
+    with pytest.raises(ValueError, match="git lfs pull"):
+        load_all_logs(tmp_path)

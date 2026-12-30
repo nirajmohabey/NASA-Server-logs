@@ -33,6 +33,7 @@ End-to-end flow:
 Run everything with:
 
 ```bash
+git lfs install && git lfs pull   # the logs are stored with Git LFS
 pip install -r requirements.txt
 python run.py --config configs/default.yaml
 ```
@@ -128,7 +129,7 @@ The files committed under `outputs/` come from an earlier version that wrote eva
 - **Rolling and multi-file full runs** on millions of lines can be **CPU- and memory-heavy**; use `smoke.yaml` or row caps for iteration.
 - **Host-level and URL cardinality**: extremely sparse hosts or paths can dominate behavior; subsampling changes statistics.
 - **Windows / joblib**: you may see loky core-count warnings; they do not invalidate results (optional: set `LOKY_MAX_CPU_COUNT`).
-- **Git LFS**: `.gitattributes` may track large `*.tsv` / `*.csv`; clones need LFS where applicable.
+- **Git LFS**: the logs in `data/` are stored with Git LFS. Without it a clone holds small pointer files, and the run stops with a message that says so.
 
 ---
 
